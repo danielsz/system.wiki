@@ -1,13 +1,20 @@
 Raamwerk is a web framework that ships with the system library. Conceptually, it should be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). Raamwerk is comprised of three components: endpoint, middleware and handler. These are standard lifecycle components that operate in concert to allow a declarative specification of a Ring application. 
 
-Thus, you can declare a Ring application like so:
+For example, you can declare a Ring application like so:
 
 #+BEGIN_SRC clojure
 (defsystem webapp
-  [:middleware (new-middleware {:middleware [[wrap-defaults site-defaults]
-                                             [wrap-not-found (not-found)]]})
-   :endpoints  (component/using (new-endpoint site-routes) [:site-middleware])
-   :handler (component/using (new-handler) [:site-routes :middleware])
+  [:middleware (new-middleware {:middleware [[wrap-defaults site-defaults]]})
+   :endpoints  (component/using (new-endpoint routes) [:middleware])
+   :handler (component/using (new-handler) [:endpoints :middleware])
    :server (component/using (new-jetty :port 8080) [:handler])])
+#+END_SRC
+
+Which is equivalent to the pre-componentized form:
+
+#+BEGIN_SRC clojure
+(def handler (-> routes
+                 (wrap-defaults site-defaults)))
+(run-jetty handler {:port 8080})
 #+END_SRC
 
