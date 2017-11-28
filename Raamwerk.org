@@ -18,3 +18,21 @@ Which is equivalent to the pre-componentized form:
 (run-jetty handler {:port 8080})
 #+END_SRC
 
+Middleware that doesn't expect arguments (beyond the handler) is specified as is. If it has arguments, it is enclosed in a vector where the first element is the middleware and everything that follows are the arguments. For example:
+
+#+BEGIN_SRC clojure
+:middleware (new-middleware {:middleware [[wrap-defaults site-defaults]
+                                           wrap-content-type]})
+#+END_SRC
+
+As you are well aware, the order in which middleware is specified in Ring applications is of significance. 
+
+#+BEGIN_SRC clojure
+(def handler (-> routes
+                 wrap-content-type
+                 (wrap-defaults site-defaults)))
+#+END_SRC 
+
+In Raamwerk, the order seems to be reversed but it expands to the form above. The first element in the middleware vector is thus the outermost element, like in the threaded form.
+
+ 
