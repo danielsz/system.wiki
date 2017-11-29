@@ -78,7 +78,9 @@ You can have as many middleware components as your application needs.
 
 *** Handler
 
-The handler component has logic that will merge all endpoints with their respective middleware. Let’s take a look at a more advanced configuration where we want separate routes for our site and API. 
+The handler component has logic that will merge all endpoints with their respective middleware. The handler takes the endpoints as dependencies, in any order.
+
+Let’s take a look at a more advanced configuration where we want separate routes for our site and API. 
 
 #+BEGIN_SRC clojure
 (defsystem webapp
@@ -87,8 +89,8 @@ The handler component has logic that will merge all endpoints with their respect
    :api-middleware (new-middleware {:middleware [[wrap-defaults api-defaults]]})
    :site-endpoints  (component/using (new-endpoint site-routes) [:site-middleware])
    :api-endpoints (component/using (new-endpoint api-routes) [:api-middleware])
-   :handler (component/using (new-handler) [:api-endpoints :site-endpoints :middleware :api-middleware :site-middleware])
+   :handler (component/using (new-handler) [:api-endpoints :site-endpoints :middleware])
    :server (component/using (new-jetty :port 8080) [:handler])])
 #+END_SRC
 
-The ~:middleware~ component is special. It is preset to be merged with all endpoints. You can regard it as the root middleware shared by all endpoints. Depending on the specifics of your Ring application, you either define it to contain a minimal set of middleware shared by all endpoints, or you leave it out.
+The ~:middleware~ component is special. It is the only middleware component that is specified directly in the handler’s dependencies. It is preset to be merged with all endpoints. You can regard it as the root middleware, shared by all endpoints. Depending on the specifics of your Ring application, you either define it to contain a minimal set of middleware shared by all endpoints, or you leave it out.
