@@ -1,8 +1,8 @@
 Raamwerk is a web framework that ships with the system library. Conceptually, it should be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). 
 
-Ring routes -> Endpoint component
-Ring middleware -> Middleware component
-Ring Handler -> Handler component
+* Ring routes -> Endpoint component
+* Ring middleware -> Middleware component
+* Ring Handler -> Handler component
 
 Raamwerk is thus comprised of three components: endpoint, middleware and handler. These are standard lifecycle components that operate in concert to allow a declarative specification of a Ring application. 
 
