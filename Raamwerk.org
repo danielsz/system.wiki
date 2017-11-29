@@ -1,4 +1,10 @@
-Raamwerk is a web framework that ships with the system library. Conceptually, it should be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). Raamwerk is comprised of three components: endpoint, middleware and handler. These are standard lifecycle components that operate in concert to allow a declarative specification of a Ring application. 
+Raamwerk is a web framework that ships with the system library. Conceptually, it should be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). 
+
+Ring routes -> Endpoint component
+Ring middleware -> Middleware component
+Ring Handler -> Handler component
+
+Raamwerk is thus comprised of three components: endpoint, middleware and handler. These are standard lifecycle components that operate in concert to allow a declarative specification of a Ring application. 
 
 For example, you can declare a Ring application like so:
 
@@ -18,21 +24,71 @@ Which is equivalent to the pre-componentized form:
 (run-jetty handler {:port 8080})
 #+END_SRC
 
-Middleware that doesn't expect arguments (beyond the handler) is specified as is. If it has arguments, it is enclosed in a vector where the first element is the middleware and everything that follows are the arguments. For example:
+*** Endpoints
+
+First a quick recap, routes are handlers that return a response map or nil. Although we rarely write them like this, this is what they boil down to.  
 
 #+BEGIN_SRC clojure
-:middleware (new-middleware {:middleware [[wrap-defaults site-defaults]
-                                           wrap-content-type]})
+(defn a-route [request]
+  (when (= (:uri request) "/home") (response "welcome!")))
+#+END_SRC 
+
+An endpoint is a closure over routes with component dependencies in scope.
+
+#+BEGIN_SRC clojure
+(defn endpoint [{db :db :as component}]
+  (routes ...)
 #+END_SRC
 
-As you are well aware, the order in which middleware is specified in Ring applications is of significance. 
+This enables you to access system dependencies in your routes. For example, if you wanted to access a database, the system map for our Ring application would look something like this:
+
+#+BEGIN_SRC clojure
+(defsystem webapp
+  [:db (new-db options)
+   :middleware (new-middleware {:middleware [[wrap-defaults site-defaults]]})
+   :endpoints  (component/using (new-endpoint routes) [:middleware :db])
+   :handler (component/using (new-handler) [:endpoints :middleware])
+   :server (component/using (new-jetty :port 8080) [:handler])])
+#+END_SRC
+
+Raamwerk doesn’t dictate what routing library to use. All routing libraries provide a ~make-handler~ function, ie. a function combining routes into one handler. Out of the box, Raamwerk supports ~compojure~ and ~bidi~, and more will follow. 
+
+*** Middleware
+
+The middleware component is defined by a map with a key, ~:middleware~, and a vector. Middleware that doesn't expect arguments (beyond the implicit handler) is specified as is. If it has arguments, it is itself enclosed in a vector where the first element is the middleware and everything that follows are the arguments. For example:
+
+#+BEGIN_SRC clojure
+(new-middleware {:middleware [[wrap-not-found (not-found)]
+                              [wrap-defaults defaults]
+                              wrap-cljsjs
+                              wrap-content-type]})
+#+END_SRC
+
+In Ring applications, the order of middleware is of significance. In Raamwerk, middleware functions are applied in the order they appear. The example above is equivalent to the following threaded form: 
 
 #+BEGIN_SRC clojure
 (def handler (-> routes
                  wrap-content-type
-                 (wrap-defaults site-defaults)))
+                 wrap-cljsjs
+                 (wrap-defaults site-defaults)
+                 (wrap-not-found (not-found))))
 #+END_SRC 
 
-In Raamwerk, the order seems to be reversed but it expands to the form above. The first element in the middleware vector is thus the outermost element, like in the threaded form.
+You can have as many middleware components as your application needs. 
 
- 
+*** Handler
+
+The handler component has logic that will merge all endpoints with their respective middleware. Let’s take a look at a more advanced configuration where we want separate routes for our site and API. 
+
+#+BEGIN_SRC clojure
+(defsystem webapp
+  [:middleware (new-middleware {:middleware [[wrap-not-found (not-found)]]})
+   :site-middleware (new-middleware {:middleware [[wrap-defaults site-defaults]]})
+   :api-middleware (new-middleware {:middleware [[wrap-defaults api-defaults]]})
+   :site-endpoints  (component/using (new-endpoint site-routes) [:site-middleware])
+   :api-endpoints (component/using (new-endpoint api-routes) [:api-middleware])
+   :handler (component/using (new-handler) [:api-endpoints :site-endpoints :middleware :api-middleware :site-middleware])
+   :server (component/using (new-jetty :port 8080) [:handler])])
+#+END_SRC
+
+The ~:middleware~ component is special. It is preset to be merged with all endpoints. You can regard it as the root middleware shared by all endpoints. Depending on the specifics you either define it to contain a minimal set of middleware shared by all endpoints, or you leave it out.
