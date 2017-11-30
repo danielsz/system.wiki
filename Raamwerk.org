@@ -24,6 +24,7 @@ Which is equivalent to the pre-componentized form:
 (run-jetty handler {:port 8080})
 #+END_SRC
 
+You may ask yourself, what have we gained so far? In that case, please keep on reading.
 *** Endpoints
 
 First a quick recap, routes are handlers that return a response map or nil. Although we rarely write them like this, this is what they boil down to.  
@@ -51,7 +52,18 @@ This enables you to access system dependencies in your routes. For example, if y
    :server (component/using (new-jetty :port 8080) [:handler])])
 #+END_SRC
 
-Raamwerk doesn’t dictate what routing library to use. We can accommodate any routing library that provides a ~make-handler~ function, ie. a function combining routes into one handler. Out of the box, Raamwerk supports ~compojure~ and ~bidi~. 
+Endpoints can be distributed across libraries, with the endpoints exposing references to databases, queues or schedulers to their handlers. This is conducive to a clean architecture with high reuse. For example, a payment library can have routes associated with handlers dispatching work to a queue.
+
+#+BEGIN_SRC clojure
+(defn endpoint [{queue :queue}]
+  (routes
+   (GET "/shop/:id/payment" req (api/payment req queue))
+   (GET "/shop/:id/agreement" req (api/agreement req queue))
+#+END_SRC
+
+This is essentially the value proposition of Raamwerk.
+
+/Note:/ Raamwerk doesn’t dictate what routing library to use. It can accommodate any routing library that provides a ~make-handler~ function, ie. a function combining routes into one handler. Out of the box, Raamwerk supports ~compojure~ and ~bidi~. 
 
 *** Middleware
 
