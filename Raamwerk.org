@@ -1,4 +1,4 @@
-Raamwerk is the web framework that ships with the system library. Broadly speaking, it can be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). 
+Raamwerk is the web framework that ships with the system library. Broadly speaking, it can be viewed as a mapping of Ring concepts onto the concept of lifecycle components (Stuart Sierra). 
 
 - Ring routes -> Endpoint component
 - Ring middleware -> Middleware component
