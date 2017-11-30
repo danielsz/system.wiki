@@ -56,7 +56,7 @@ Routing libraries allow us to split routes and recombine them, but they have not
 
 Endpoints can be distributed across libraries, with references to databases, queues or schedulers passed along to handlers as dependencies. This is conducive to a clean architecture with high reuse potential. 
 
-For example, a payment library can have routes associated with handlers dispatching work to an in-process queue. 
+For example, a payment library can have routes associated with handlers dispatching work to an in-process queue.
 
 #+BEGIN_SRC clojure
 (defn endpoint [{queue :queue :as component}]
@@ -65,7 +65,7 @@ For example, a payment library can have routes associated with handlers dispatch
    (GET "/shop/:id/agreement" req (api/agreement req queue))
 #+END_SRC
 
-To integrate those endpoints in any or all of your web apps, you declare them in your system map.
+To integrate those endpoints in any or all of your web apps, you just declare them in your system map.
 
 #+BEGIN_SRC clojure
 (defsystem webapp
