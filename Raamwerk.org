@@ -52,17 +52,31 @@ This enables you to access system dependencies in your routes. For example, if y
    :server (component/using (new-jetty :port 8080) [:handler])])
 #+END_SRC
 
-Endpoints can be distributed across libraries, with the endpoints exposing references to databases, queues or schedulers to their handlers. This is conducive to a clean architecture with high reuse. For example, a payment library can have routes associated with handlers dispatching work to a queue.
+Routing libraries allow us to split routes and recombine them, but they have nothing to say about handlers’s requirements in terms of dependencies.  Raamwerk fills that gap. 
+
+Endpoints can be distributed across libraries, with references to databases, queues or schedulers passed along to handlers as dependencies. This is conducive to a clean architecture with high reuse potential. 
+
+For example, a payment library can have routes associated with handlers dispatching work to an in-process queue. 
 
 #+BEGIN_SRC clojure
-(defn endpoint [{queue :queue}]
+(defn endpoint [{queue :queue :as component}]
   (routes
    (GET "/shop/:id/payment" req (api/payment req queue))
    (GET "/shop/:id/agreement" req (api/agreement req queue))
 #+END_SRC
 
-Routing libraries allow us to split routes and recombine them, but it has nothing to say about handlers’s requirements in terms of depencencies.  Raamwerk fills that gap. 
+To integrate those endpoints in any or all of your web apps, you declare them in your system map.
 
+#+BEGIN_SRC clojure
+(defsystem webapp
+  [:queue (new-queue  :queue-path "/foo")
+   :payment-endpoints (component/using (new-endpoint payment/endpoint) [:app-middleware :queue])
+   :app-middleware (new-middleware {:middleware [[wrap-defaults site-defaults]]})
+   :app-endpoints  (component/using (new-endpoint routes) [:app-middleware])
+   :handler (component/using (new-handler) [:app-endpoints :payment-endpoints])
+   :server (component/using (new-jetty :port 8080) [:handler])])
+#+END_SRC
+ 
 /Note:/ Raamwerk doesn’t dictate what routing library to use. It can accommodate any routing library that provides a ~make-handler~ function, ie. a function combining routes into one handler. Out of the box, Raamwerk supports ~compojure~ and ~bidi~. 
 
 *** Middleware
