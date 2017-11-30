@@ -52,7 +52,7 @@ This enables you to access system dependencies in your routes. For example, if y
    :server (component/using (new-jetty :port 8080) [:handler])])
 #+END_SRC
 
-Routing libraries allow us to split routes and recombine them, but they have nothing to say about handlers’s requirements in terms of dependencies.  Raamwerk fills that gap. 
+Routing libraries allow us to split routes and recombine them, but they are not concerned with handlers’ requirements in terms of dependencies.  Raamwerk aims to fill that gap. 
 
 Endpoints can be distributed across libraries, with references to databases, queues or schedulers passed along to handlers as dependencies. This is conducive to a clean architecture with high reuse potential. 
 
