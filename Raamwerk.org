@@ -1,4 +1,4 @@
-Raamwerk is the web framework that ships with the system library. Conceptually, it should be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). 
+Raamwerk is the web framework that ships with the system library. Broadly speaking, it can be viewed as a mapping of Ring concepts to the concept of lifecycle components (Stuart Sierra). 
 
 - Ring routes -> Endpoint component
 - Ring middleware -> Middleware component
@@ -24,7 +24,7 @@ Which is equivalent to the pre-componentized form:
 (run-jetty handler {:port 8080})
 #+END_SRC
 
-You may ask yourself, what have we gained so far? In that case, please keep on reading to understand Raamwerk’s value proposition.
+You may ask yourself, what have we gained so far? Please keep on reading to understand Raamwerk’s value proposition.
 *** Endpoints
 
 First a quick recap, routes are handlers that return a response map or nil. Although we rarely write them like this, this is what they boil down to.  
@@ -47,7 +47,7 @@ This enables you to access system dependencies in your routes. For example, if y
 (defsystem webapp
   [:db (new-db options)
    :middleware (new-middleware {:middleware [[wrap-defaults site-defaults]]})
-   :endpoints  (component/using (new-endpoint routes) [:middleware :db])
+   :endpoints  (component/using (new-endpoint routes) [:db])
    :handler (component/using (new-handler) [:endpoints :middleware])
    :server (component/using (new-jetty :port 8080) [:handler])])
 #+END_SRC
