@@ -24,7 +24,7 @@ Which is equivalent to the pre-componentized form:
 (run-jetty handler {:port 8080})
 #+END_SRC
 
-You may ask yourself, what have we gained so far? In that case, please keep on reading.
+You may ask yourself, what have we gained so far? In that case, please keep on reading to understand Raamwerk’s value proposition.
 *** Endpoints
 
 First a quick recap, routes are handlers that return a response map or nil. Although we rarely write them like this, this is what they boil down to.  
@@ -61,7 +61,7 @@ Endpoints can be distributed across libraries, with the endpoints exposing refer
    (GET "/shop/:id/agreement" req (api/agreement req queue))
 #+END_SRC
 
-This is essentially the value proposition of Raamwerk.
+Routing libraries allow us to split routes and recombine them, but it has nothing to say about handlers’s requirements in terms of depencencies.  Raamwerk fills that gap. 
 
 /Note:/ Raamwerk doesn’t dictate what routing library to use. It can accommodate any routing library that provides a ~make-handler~ function, ie. a function combining routes into one handler. Out of the box, Raamwerk supports ~compojure~ and ~bidi~. 
 
